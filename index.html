@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Written by Allah ♥️✨</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&family=Playfair+Display:ital,wght@0,600;1,500&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+</head>
+<body>
+  <canvas id="starsCanvas"></canvas>
+
+  <div class="audio-control-container">
+    <button id="musicBtn" aria-label="Toggle Background Music">
+      <span class="music-icon">♪</span>
+      <span class="music-pulse"></span>
+    </button>
+    <audio id="bgMusic" autoplay loop playsinline preload="auto">
+      <source src="music.mp3" type="audio/mpeg" />
+    </audio>
+  </div>
+
+  <section class="scene intro active" id="intro">
+    <div class="moon-wrapper">
+      <div class="moon"></div>
+      <div class="moon-glow"></div>
+    </div>
+
+    <div class="intro-content">
+      <p class="small-text-glow">Every beautiful friendship...</p>
+      <h1 class="glow-title">begins exactly where Allah wills.</h1><br>
+      <p class="intro-desc">
+        A connection of two hearts designed across borders, whispered in prayers and written in the stars long before we ever knew each other.
+      </p><br>
+      <button class="main-btn glass" onclick="goToScene('journey')">
+        Begin the Journey
+        <span class="btn-shine"></span>
+      </button>
+    </div>
+  </section>
+
+  <section class="scene journey" id="journey">
+    <div class="journey-header">
+      <span class="pill">WRITTEN BY ALLAH</span>
+      <h2>2,900 km Apart...</h2>
+      <p class="subtitle">Negombo, Sri Lanka 🇱🇰 <span class="connector">✦</span> Faisalabad, Pakistan 🇵🇰</p>
+    </div>
+
+    <div class="earth-container">
+      <div class="earth-3d">
+        <div class="earth-grid"></div>
+        <div class="glow-point sri" data-name="Sri Lanka">
+          <span class="ping"></span>
+          <span class="label">Negombo</span>
+        </div>
+        <div class="glow-point pak" data-name="Pakistan">
+          <span class="ping"></span>
+          <span class="label">Faisalabad</span>
+        </div>
+        <svg class="flight-svg" viewBox="0 0 400 400">
+          <path id="flightPath" d="M 120,280 C 140,160 250,110 300,140" fill="none" stroke="rgba(255, 214, 232, 0.4)" stroke-width="2.5" stroke-dasharray="6,6" />
+          <path id="flightPathGlow" d="M 120,280 C 140,160 250,110 300,140" fill="none" stroke="#ffd6e8" stroke-width="4" stroke-linecap="round" opacity="0.8" />
+        </svg>
+        <div class="plane-3d" id="plane">✈️</div>
+      </div>
+    </div>
+
+    <div class="journey-details">
+      <p class="quote">
+        Two hearts ❤️, two countries, nearly 2,900 km apart... yet Allah brought our paths together. Alhamdulillah ✨ for a friendship built on sincerity, kindness and His beautiful plan 🤍.
+      </p>
+      <p class="quote-italic">
+        "Distance may separate our places, but it can never separate what Allah has beautifully written for our hearts." 🤍
+      </p>
+      <button class="main-btn glass" onclick="goToScene('garden')">
+        Step into the Memory Garden
+        <span class="btn-shine"></span>
+      </button>
+    </div>
+  </section>
+
+  <section class="scene garden" id="garden">
+    <div class="garden-header">
+      <span class="pill-green">Our Blooming Moments</span>
+      <h2>Little things that became memories 🌸</h2>
+      <p class="section-desc">
+        In the quiet garden of friendship, ordinary details grow into beautiful reminders of companionship. Move your cursor over the cards to feel their depth.
+      </p>
+    </div>
+
+    <div class="memory-grid">
+      <div class="memory-card-wrap"><div class="memory-card"><div class="card-glow"></div><div class="card-content"><div class="card-icon">🌤️</div><h3>Good Morning Snaps</h3><p>Starting the day with a simple glimpse of our respective skies, bridging the sunrise between our worlds.</p></div></div></div>
+      <div class="memory-card-wrap"><div class="memory-card"><div class="card-glow"></div><div class="card-content"><div class="card-icon">🌙</div><h3>Good Night Duas</h3><p>Sending whispered prayers into the quiet hours, placing each other's dreams in the safety of Allah.</p></div></div></div>
+      <div class="memory-card-wrap"><div class="memory-card"><div class="card-glow"></div><div class="card-content"><div class="card-icon">🥹</div><h3>Peaceful Replies</h3><p>Those comforting little replies that quietly said, "I'm okay," bringing peace to a heart that was simply waiting to know everything was fine.</p></div></div></div>
+      <div class="memory-card-wrap"><div class="memory-card"><div class="card-glow"></div><div class="card-content"><div class="card-icon">🫂</div><h3>Take Care Reminders</h3><p>Gentle nudges to rest well, eat well, and stay safe, showing care that reaches across continents.</p></div></div></div>
+      <div class="memory-card-wrap"><div class="memory-card"><div class="card-glow"></div><div class="card-content"><div class="card-icon">🤍</div><h3>Checking on Each Other</h3><p>Noticing the subtle shifts in silence, always extending a warm hand to support and listen when needed.</p></div></div></div>
+      <div class="memory-card-wrap"><div class="memory-card"><div class="card-glow"></div><div class="card-content"><div class="card-icon">✨</div><h3>Wonderful Goodbyes</h3><p>Every farewell carried a sincere prayer, wishing peaceful rest, beautiful dreams, and Allah's protection until we spoke again.</p></div></div></div>
+    </div>
+
+    <button class="main-btn glass" onclick="goToScene('duas')">
+      Light the Floating Duas
+      <span class="btn-shine"></span>
+    </button>
+  </section>
+
+  <section class="scene duas" id="duas">
+    <div class="duas-header">
+      <span class="pill-gold">HEARTFELT DUAS</span>
+      <h2>Duas floating for you 🤲</h2>
+      <p class="section-desc">
+        Some feelings are too precious for ordinary words, so they become duas. Each lantern carries a sincere prayer from my heart, asking Allah to protect you, bless you, and fill your life with peace and happiness. Tap a lantern to discover one made especially for you 🤲🤍.
+      </p>
+    </div>
+
+    <div class="lantern-area">
+      <div class="lantern-wrap" onclick="showDua('protection', 'May Allah protect your smile and heart 🤍', this)"><div class="lantern-glow"></div><div class="lantern-body"><div class="lantern-cap"></div><div class="lantern-glass"><span class="lantern-flame"></span></div><div class="lantern-base"></div></div><span class="lantern-label">Protection</span></div>
+      <div class="lantern-wrap" onclick="showDua('acceptance', 'May Allah accept all your secret and open duas 🤲', this)"><div class="lantern-glow"></div><div class="lantern-body"><div class="lantern-cap"></div><div class="lantern-glass"><span class="lantern-flame"></span></div><div class="lantern-base"></div></div><span class="lantern-label">Acceptance</span></div>
+      <div class="lantern-wrap" onclick="showDua('peace', 'May Allah fill your life with tranquil peace and barakah 🌙', this)"><div class="lantern-glow"></div><div class="lantern-body"><div class="lantern-cap"></div><div class="lantern-glass"><span class="lantern-flame"></span></div><div class="lantern-base"></div></div><span class="lantern-label">Peace</span></div>
+      <div class="lantern-wrap" onclick="showDua('safety', 'May Allah always keep you safe and guided ✨', this)"><div class="lantern-glow"></div><div class="lantern-body"><div class="lantern-cap"></div><div class="lantern-glass"><span class="lantern-flame"></span></div><div class="lantern-base"></div></div><span class="lantern-label">Safety</span></div>
+    </div>
+
+    <div class="dua-display-container">
+      <div class="dua-display-glow"></div>
+      <div class="dua-display-box">
+        <p id="duaText">Select a floating lantern to read the dua...</p>
+        <p id="duaSubtext"></p>
+      </div>
+    </div>
+
+    <button class="main-btn glass" onclick="goToScene('letter')">
+      Unfold My Letter to You 💌
+      <span class="btn-shine"></span>
+    </button>
+  </section>
+
+  <section class="scene letter" id="letter">
+    <div class="letter-header">
+      <span class="pill-rose">FOR SOMEONE SPECIAL</span>
+      <h2>A Letter I'll Always Mean 💌</h2>
+      <p class="section-desc">Some words are too special to be left unsaid. Open the envelope to read a letter written with gratitude, sincerity, and duas 🤍.</p>
+    </div>
+
+    <div class="envelope-scene">
+      <div class="envelope-wrapper" id="envelopeWrapper" onclick="openLetter()">
+        <div class="envelope">
+          <div class="envelope-back"></div>
+          <div class="paper-letter" id="paperLetter">
+            <div class="paper-content">
+              <h2>Dear Bud ♥️</h2>
+              <div class="letter-scroll-area">
+                <p><strong>Alhamdulillah.</strong> Sometimes I find myself thinking about how beautifully Allah writes certain people into our lives. Out of billions of people in this world, He chose to cross our paths, and for that, I will always be grateful. This friendship has never felt like a coincidence, it has always felt like one of Allah's quiet, beautiful blessings.</p>
+                <p>Thank you for always being there for me, Bud 🤍. Thank you for every check-in, every good morning and good night, every "take care," every dua, every smile, and every little moment of kindness that you've shared with me. Even the simplest conversations have become memories that I genuinely treasure.</p>
+                <p>You've taught me that friendship isn't measured by how often people meet, but by how sincerely they care for one another. Despite the distance between Sri Lanka and Pakistan, you've always made this friendship feel close to my heart, and that is something I will never take for granted.</p>
+                <p>I hope you know how much I appreciate you. Your kindness, your patience, your sincerity, and the warmth you bring into our conversations have made ordinary days feel brighter than they were before. Thank you for being such a wonderful friend and for accepting me exactly as I am.</p>
+                <p>More than anything, I pray that Allah always protects you, grants you endless happiness, fills your life with barakah, accepts every sincere dua you make, eases every difficulty you face, and blesses you with success in both this life and the Hereafter. May He keep your heart peaceful, your smile bright, and your faith strong through every season of life.</p>
+                <p>I also pray that Allah always guides your steps, eases your worries, and showers your life with barakah, happiness, and peace. May He keep our bond strong, filled with sincerity, and may we be reunited under the shade of His Throne in Jannah. Ameen Ya Rabb 🤲🤍.</p>
+                <p>May Allah continue to protect this beautiful friendship, keep it sincere for His sake, and always place love, respect, kindness, and remembrance of one another in our hearts and our duas.</p>
+                <p><strong>Happy Friendship Day, Bud. 🌸</strong></p>
+                <p>Thank you for being one of the most beautiful blessings Allah has written into my life. No matter where life takes us, I will always be grateful for this friendship and for every beautiful memory we've shared. May Allah continue to bless this bond and keep it beautiful for many years to come, Insha'Allah. 🤍</p>
+                <p style="text-align:right; margin-top:25px;"><strong>With endless gratitude,</strong><br>Your Bud 🫂🌸</p>
+              </div>
+            </div>
+          </div>
+          <div class="envelope-front"></div>
+          <div class="envelope-flap" id="envelopeFlap"></div>
+          <div class="envelope-seal">✨</div>
+        </div>
+      </div>
+    </div>
+
+    <button class="main-btn glass" id="finalBtn" onclick="goToScene('final')" style="opacity:0; pointer-events:none; transform:translateY(20px);">
+      Final Surprise
+      <span class="btn-shine"></span>
+    </button>
+  </section>
+
+  <section class="scene final" id="final">
+    <div class="final-glow"></div>
+    <div class="final-content">
+      <span class="pill-gold">Alhamdulillah</span>
+      <h1 class="final-title">Some of Allah's most beautiful blessings arrive as people.</h1>
+
+      <div class="final-card glass">
+        <h2>Happy Friendship Day, Bud! 🤍🌸</h2>
+        <p class="final-text">
+          Distance may separate Sri Lanka 🇱🇰 and Pakistan 🇵🇰, but Allah filled that distance with sincerity, kindness, and countless duas 🤲🤍. Thank you for being one of the most beautiful blessings He has written into my life 🌸. Every conversation 💬, every smile 😊, and every little moment we've shared has become a memory I'll always cherish 🥹✨. JazakAllahu Khair 🤍 for always being there for me, for your constant care 🫂, your heartfelt duas 🤲, and for making ordinary days feel brighter ☀️. Alhamdulillah for this beautiful friendship 🤍✨. Happy Friendship Day, Bud! 🌸🤍
+        </p>
+        <div class="card-footer">
+          <span>Negombo 🇱🇰</span>
+          <span class="footer-connector">✈️</span>
+          <span>Faisalabad 🇵🇰</span>
+        </div>
+      </div>
+
+      <button class="main-btn glass-light" onclick="restartJourney()">
+        Replay Journey ↺
+        <span class="btn-shine"></span>
+      </button>
+    </div>
+  </section>
+
+  <script src="script.js"></script>
+</body>
+</html>

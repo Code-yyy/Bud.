@@ -1,0 +1,1480 @@
+/* --- Core Design System & Tokens --- */
+:root {
+  --bg-deep: #030510;
+  --bg-glow-purple: hsla(263, 62%, 18%, 0.45);
+  --bg-glow-teal: hsla(168, 62%, 12%, 0.45);
+  
+  --primary-pink: #ffd6e8;
+  --primary-gold: #fff0b8;
+  --accent-glow: rgba(255, 214, 232, 0.4);
+  
+  --text-primary: #ffffff;
+  --text-muted: #d0d6f9;
+  --text-dark: #201226;
+  --text-dua-title: #ffe894;
+  
+  --glass-bg: rgba(255, 255, 255, 0.05);
+  --glass-border: rgba(255, 255, 255, 0.1);
+  --glass-glow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+
+  --font-display: 'Outfit', sans-serif;
+  --font-body: 'Plus Jakarta Sans', sans-serif;
+  --font-serif: 'Playfair Display', serif;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html, body {
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  position: relative;
+}
+
+body {
+  font-family: var(--font-body);
+  background-color: var(--bg-deep);
+  color: var(--text-primary);
+  line-height: 1.5;
+}
+
+/* Background starfield canvas */
+#starsCanvas {
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+}
+
+/* Ambient Music Control Button */
+.audio-control-container {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  z-index: 1000;
+}
+
+#musicBtn {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  border: 1px solid var(--glass-border);
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--text-primary);
+  font-size: 20px;
+  cursor: pointer;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  position: relative;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+  transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+#musicBtn:hover {
+  transform: scale(1.1) rotate(15deg);
+  background: rgba(255, 255, 255, 0.15);
+  border-color: var(--primary-pink);
+  box-shadow: 0 0 20px var(--accent-glow);
+}
+
+.music-pulse {
+  position: absolute;
+  inset: -2px;
+  border-radius: 50%;
+  border: 2px solid var(--primary-pink);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.playing .music-pulse {
+  animation: pulseRipple 2s infinite ease-out;
+}
+
+@keyframes pulseRipple {
+  0% { transform: scale(1); opacity: 0.8; }
+  100% { transform: scale(1.4); opacity: 0; }
+}
+
+/* --- Reusable Components --- */
+
+.scene {
+  position: absolute;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  padding: 50px 24px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 25px;
+  text-align: center;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  z-index: 1;
+  overflow: hidden;
+}
+
+.scene.active {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  z-index: 5;
+}
+
+.pill, .pill-green, .pill-gold, .pill-rose {
+  font-family: var(--font-display);
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  padding: 5px 14px;
+  border-radius: 30px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  margin-bottom: 4px;
+  display: inline-block;
+}
+
+.pill {
+  background: linear-gradient(135deg, rgba(109, 213, 250, 0.1), rgba(23, 105, 170, 0.15));
+  border-color: rgba(109, 213, 250, 0.3);
+  color: #6dd5fa;
+  text-shadow: 0 0 8px rgba(109, 213, 250, 0.3);
+}
+
+.pill-green {
+  background: linear-gradient(135deg, rgba(79, 207, 143, 0.1), rgba(37, 80, 60, 0.15));
+  border-color: rgba(79, 207, 143, 0.3);
+  color: #4fcf8f;
+  text-shadow: 0 0 8px rgba(79, 207, 143, 0.3);
+}
+
+.pill-gold {
+  background: linear-gradient(135deg, rgba(255, 240, 184, 0.08), rgba(255, 214, 232, 0.08));
+  border-color: rgba(255, 232, 148, 0.3);
+  color: var(--primary-gold);
+  text-shadow: 0 0 8px rgba(255, 232, 148, 0.3);
+}
+
+.pill-rose {
+  background: linear-gradient(135deg, rgba(255, 214, 232, 0.1), rgba(109, 63, 85, 0.15));
+  border-color: rgba(255, 214, 232, 0.3);
+  color: #ffb6d5;
+  text-shadow: 0 0 8px rgba(255, 214, 232, 0.3);
+}
+
+h1, h2, h3 {
+  font-family: var(--font-display);
+  font-weight: 800;
+}
+
+h1 {
+  font-size: clamp(34px, 7vw, 64px);
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+h2 {
+  font-size: clamp(26px, 4.5vw, 42px);
+  line-height: 1.25;
+}
+
+p {
+  color: var(--text-muted);
+}
+
+.main-btn {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 15px;
+  letter-spacing: 0.5px;
+  padding: 14px 32px;
+  border-radius: 50px;
+  border: none;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+  transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+  z-index: 10;
+}
+
+.main-btn.glass {
+  background: linear-gradient(135deg, var(--primary-pink), var(--primary-gold));
+  color: var(--text-dark);
+  box-shadow: 0 0 30px rgba(255, 214, 232, 0.35);
+}
+
+.main-btn.glass-light {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--glass-border);
+  color: var(--text-primary);
+  backdrop-filter: blur(10px);
+}
+
+.main-btn:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 30px rgba(255, 214, 232, 0.55);
+}
+
+.main-btn.glass-light:hover {
+  background: rgba(255, 255, 255, 0.15);
+  border-color: var(--primary-pink);
+  box-shadow: 0 8px 25px var(--accent-glow);
+}
+
+.btn-shine {
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 50%;
+  height: 100%;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.4) 50%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  transform: skewX(-25deg);
+  transition: none;
+}
+
+.main-btn:hover .btn-shine {
+  animation: shine 1.2s ease-in-out;
+}
+
+@keyframes shine {
+  100% { left: 150%; }
+}
+
+/* --- Scene 1: The Intro --- */
+
+.intro {
+  background: radial-gradient(circle at 50% 30%, #15183a 0%, transparent 65%);
+}
+
+.moon-wrapper {
+  position: relative;
+  width: 120px;
+  height: 120px;
+  margin-bottom: 10px;
+  perspective: 1000px;
+}
+
+.moon {
+  width: 110px;
+  height: 110px;
+  border-radius: 50%;
+  box-shadow: -20px 12px 0px 0px #ffe59c;
+  filter: drop-shadow(0 0 25px rgba(255, 229, 156, 0.55));
+  animation: float3D 6s ease-in-out infinite;
+  transform-style: preserve-3d;
+}
+
+.moon-glow {
+  position: absolute;
+  top: 15px;
+  left: -5px;
+  width: 100px;
+  height: 100px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 229, 156, 0.25) 0%, transparent 70%);
+  filter: blur(15px);
+  pointer-events: none;
+  animation: pulseGlow 4s infinite alternate;
+}
+
+.small-text-glow {
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 300;
+  color: var(--primary-pink);
+  text-shadow: 0 0 15px rgba(255, 214, 232, 0.5);
+  margin-bottom: 8px;
+}
+
+.glow-title {
+  max-width: 900px;
+  color: var(--text-primary);
+  text-shadow: 0 0 35px rgba(255, 255, 255, 0.2);
+}
+
+.intro-desc {
+  max-width: 650px;
+  font-size: 17px;
+  font-weight: 300;
+  margin: 0 auto;
+  line-height: 1.7;
+}
+
+@keyframes float3D {
+  0%, 100% {
+    transform: translateY(0) rotateY(0deg) rotateX(0deg);
+  }
+  50% {
+    transform: translateY(-16px) rotateY(15deg) rotateX(8deg);
+  }
+}
+
+@keyframes pulseGlow {
+  from { opacity: 0.5; transform: scale(0.95); }
+  to { opacity: 0.9; transform: scale(1.05); }
+}
+
+
+/* --- Scene 2: The Journey --- */
+
+.journey {
+  background: radial-gradient(circle at 50% 10%, #060e2d 0%, #0c1236 50%, #04081c 100%);
+}
+
+.journey-header {
+  max-width: 800px;
+}
+
+.journey-header h2 {
+  font-size: clamp(28px, 5.5vw, 48px);
+  margin-top: 5px;
+}
+
+.subtitle {
+  font-size: 18px;
+  font-weight: 500;
+  color: var(--primary-pink);
+  margin-top: 5px;
+}
+
+.connector {
+  font-size: 13px;
+  opacity: 0.6;
+  margin: 0 6px;
+}
+
+.earth-container {
+  width: 100%;
+  height: 320px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  perspective: 1200px;
+  margin: 10px 0;
+}
+
+.earth-3d {
+  width: 260px;
+  height: 260px;
+  border-radius: 50%;
+  position: relative;
+  background: radial-gradient(circle at 30% 30%, #2b77e6 0%, #092c73 40%, #03102d 85%);
+  box-shadow: 
+    inset -20px -20px 40px rgba(0, 0, 0, 0.8),
+    inset 20px 20px 40px rgba(255, 255, 255, 0.25),
+    0 0 50px rgba(43, 119, 230, 0.45),
+    0 0 90px rgba(255, 214, 232, 0.15);
+  transform-style: preserve-3d;
+  animation: earthOscillate 6s ease-in-out infinite alternate;
+}
+
+.earth-grid {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background-image: 
+    radial-gradient(transparent 60%, rgba(0,0,0,0.4)),
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.03) 0px, rgba(255, 255, 255, 0.03) 1px, transparent 1px, transparent 26px),
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.03) 0px, rgba(255, 255, 255, 0.03) 1px, transparent 1px, transparent 26px);
+  transform: rotateX(15deg);
+  animation: spinGlobe 40s linear infinite;
+}
+
+@keyframes spinGlobe {
+  from { background-position: 0px 0px; }
+  to { background-position: 260px 0px; }
+}
+
+@keyframes earthOscillate {
+  0% { transform: rotateY(-10deg) rotateX(10deg); }
+  100% { transform: rotateY(10deg) rotateX(20deg); }
+}
+
+.glow-point {
+  position: absolute;
+  z-index: 10;
+  transform-style: preserve-3d;
+  transform: translateZ(5px);
+}
+
+.glow-point .ping {
+  width: 12px;
+  height: 12px;
+  background-color: var(--text-primary);
+  border-radius: 50%;
+  position: absolute;
+  top: -6px;
+  left: -6px;
+  box-shadow: 0 0 15px white;
+}
+
+.glow-point .ping::after {
+  content: '';
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+  border: 2px solid white;
+  animation: pingGlow 1.8s infinite ease-out;
+}
+
+.glow-point .label {
+  position: absolute;
+  top: 10px;
+  left: -35px;
+  width: 70px;
+  text-align: center;
+  font-family: var(--font-display);
+  font-size: 10px;
+  font-weight: 800;
+  color: var(--text-primary);
+  background: rgba(3, 5, 16, 0.75);
+  border: 1px solid var(--glass-border);
+  padding: 3px 6px;
+  border-radius: 12px;
+  backdrop-filter: blur(4px);
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+.sri {
+  left: 80px;
+  bottom: 80px;
+}
+
+.pak {
+  right: 90px;
+  top: 70px;
+}
+
+@keyframes pingGlow {
+  0% { transform: scale(0.6); opacity: 1; }
+  100% { transform: scale(2.2); opacity: 0; }
+}
+
+.flight-svg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.plane-3d {
+  position: absolute;
+  font-size: 24px;
+  z-index: 15;
+  transform-origin: center;
+  pointer-events: none;
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.4));
+  opacity: 0;
+}
+
+.journey-details {
+  max-width: 750px;
+  margin-top: 5px;
+}
+
+.quote {
+  font-size: 16px;
+  line-height: 1.7;
+  margin-bottom: 12px;
+  font-weight: 300;
+}
+
+.quote-italic {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 18px;
+  color: var(--primary-pink);
+  margin-bottom: 20px;
+  text-shadow: 0 0 10px rgba(255, 214, 232, 0.25);
+}
+
+
+/* --- Scene 3: The Memory Garden --- */
+
+.garden {
+  background: linear-gradient(to bottom, #04081c 0%, #0d1e16 45%, #25162a 90%, #0e0513 100%);
+}
+
+.garden-header {
+  max-width: 800px;
+}
+
+.section-desc {
+  max-width: 600px;
+  font-size: 16px;
+  margin: 8px auto 0;
+  font-weight: 300;
+}
+
+.memory-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+  width: min(960px, 92%);
+  perspective: 1500px;
+  margin: 10px 0;
+}
+
+.memory-card-wrap {
+  perspective: 1000px;
+  transform-style: preserve-3d;
+  height: 210px;
+}
+
+.memory-card {
+  width: 100%;
+  height: 100%;
+  border-radius: 20px;
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-glow);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  position: relative;
+  transform-style: preserve-3d;
+  transition: border-color 0.4s ease;
+  overflow: hidden;
+}
+
+.memory-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 20px;
+  background: radial-gradient(400px circle at var(--mouse-x, 0) var(--mouse-y, 0), rgba(255, 255, 255, 0.08), transparent 40%);
+  pointer-events: none;
+}
+
+.memory-card-wrap:hover .memory-card {
+  border-color: var(--primary-pink);
+}
+
+.card-glow {
+  position: absolute;
+  inset: -1px;
+  background: linear-gradient(135deg, var(--primary-pink), var(--primary-gold));
+  border-radius: 20px;
+  z-index: -1;
+  opacity: 0;
+  transition: opacity 0.5s ease;
+}
+
+.memory-card-wrap:hover .card-glow {
+  opacity: 0.15;
+}
+
+.card-content {
+  padding: 20px 15px;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  transform: translateZ(30px);
+  transform-style: preserve-3d;
+  transition: transform 0.5s cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+.card-icon {
+  font-size: 32px;
+  margin-bottom: 10px;
+  transform: translateZ(20px);
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.3));
+  transition: transform 0.5s ease;
+}
+
+.memory-card h3 {
+  font-size: 16px;
+  color: var(--text-primary);
+  margin-bottom: 8px;
+  transform: translateZ(15px);
+  transition: transform 0.5s ease;
+}
+
+.memory-card p {
+  font-size: 12px;
+  line-height: 1.5;
+  transform: translateZ(10px);
+  transition: transform 0.5s ease;
+}
+
+.memory-card-wrap:hover .card-content {
+  transform: translateZ(45px);
+}
+.memory-card-wrap:hover .card-icon {
+  transform: translateZ(35px) scale(1.1);
+}
+.memory-card-wrap:hover h3 {
+  transform: translateZ(25px);
+  color: var(--primary-gold);
+}
+
+
+/* --- Scene 4: Floating Duas --- */
+
+.duas {
+  background: radial-gradient(circle at 50% 90%, #20133c 0%, #0d061c 65%, #05020c 100%);
+}
+
+.duas-header {
+  max-width: 800px;
+}
+
+.lantern-area {
+  display: flex;
+  gap: 30px;
+  flex-wrap: wrap;
+  justify-content: center;
+  perspective: 1200px;
+  margin: 15px 0;
+  width: 100%;
+  max-width: 800px;
+}
+
+.lantern-wrap {
+  width: 100px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  cursor: pointer;
+  position: relative;
+  transform-style: preserve-3d;
+  transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+/* Float and Sway animation */
+.lantern-wrap:nth-child(1) { animation: floatSway1 6s ease-in-out infinite; }
+.lantern-wrap:nth-child(2) { animation: floatSway2 8s ease-in-out infinite; }
+.lantern-wrap:nth-child(3) { animation: floatSway3 7s ease-in-out infinite; }
+.lantern-wrap:nth-child(4) { animation: floatSway4 9s ease-in-out infinite; }
+
+.lantern-body {
+  width: 54px;
+  height: 80px;
+  position: relative;
+  transform-style: preserve-3d;
+}
+
+.lantern-cap {
+  width: 42px;
+  height: 10px;
+  background: #2a1b12;
+  border-radius: 4px 4px 0 0;
+  margin: 0 auto;
+  border-bottom: 2px solid #573a24;
+}
+
+.lantern-glass {
+  width: 54px;
+  height: 60px;
+  background: rgba(255, 179, 71, 0.35); /* Increased base opacity */
+  border: 1.5px solid rgba(255, 179, 71, 0.7); /* Brighter borders */
+  border-radius: 12px;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 
+    inset 0 0 15px rgba(255, 160, 0, 0.6),
+    0 0 30px rgba(255, 160, 0, 0.4);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  transition: all 0.5s ease;
+}
+
+.lantern-flame {
+  width: 16px;
+  height: 28px;
+  background: radial-gradient(circle at 50% 80%, #ffffff 20%, #ffd666 45%, #ff8c00 75%, transparent 95%);
+  border-radius: 50% 50% 20% 20% / 60% 60% 40% 40%;
+  animation: flicker 1.8s ease-in-out infinite alternate;
+  filter: drop-shadow(0 0 15px rgba(255, 140, 0, 0.95));
+}
+
+.lantern-base {
+  width: 46px;
+  height: 10px;
+  background: #2a1b12;
+  border-radius: 0 0 4px 4px;
+  margin: 0 auto;
+  border-top: 1.5px solid #573a24;
+}
+
+.lantern-glow {
+  position: absolute;
+  top: 5px;
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 176, 59, 0.45) 0%, rgba(255, 176, 59, 0) 70%);
+  filter: blur(12px);
+  pointer-events: none;
+  opacity: 0.9;
+  transition: all 0.5s ease;
+  transform: translateZ(-10px);
+}
+
+.lantern-label {
+  margin-top: 10px;
+  font-family: var(--font-display);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  transition: color 0.4s ease;
+}
+
+/* Hover States for Lantern */
+.lantern-wrap:hover {
+  transform: scale(1.15) translateY(-8px) rotateY(15deg);
+}
+
+.lantern-wrap:hover .lantern-glass {
+  background: rgba(255, 179, 71, 0.5);
+  border-color: rgba(255, 235, 160, 0.95);
+  box-shadow: 
+    inset 0 0 25px rgba(255, 160, 0, 0.8),
+    0 0 50px rgba(255, 160, 0, 0.85);
+}
+
+.lantern-wrap:hover .lantern-glow {
+  opacity: 1;
+  background: radial-gradient(circle, rgba(255, 176, 59, 0.7) 0%, rgba(255, 176, 59, 0) 70%);
+  transform: scale(1.2) translateZ(-10px);
+}
+
+.lantern-wrap:hover .lantern-label {
+  color: var(--primary-gold);
+}
+
+/* Active Lantern State */
+.lantern-wrap.active {
+  transform: scale(1.2) translateY(-15px);
+}
+
+.lantern-wrap.active .lantern-glass {
+  background: rgba(255, 179, 71, 0.55);
+  border-color: white;
+  box-shadow: 
+    inset 0 0 30px rgba(255, 200, 0, 0.8),
+    0 0 65px rgba(255, 180, 0, 0.95);
+}
+
+.lantern-wrap.active .lantern-label {
+  color: white;
+  text-shadow: 0 0 10px var(--primary-gold);
+}
+
+/* Active Dua Display Board */
+.dua-display-container {
+  width: min(600px, 92%);
+  margin: 15px auto;
+  position: relative;
+  perspective: 1000px;
+}
+
+.dua-display-glow {
+  position: absolute;
+  inset: -10px;
+  background: radial-gradient(circle, rgba(255, 229, 148, 0.12) 0%, transparent 80%);
+  filter: blur(20px);
+  pointer-events: none;
+}
+
+.dua-display-box {
+  background: rgba(14, 11, 28, 0.7);
+  border: 1px solid rgba(255, 232, 148, 0.18);
+  padding: 25px;
+  border-radius: 24px;
+  box-shadow: 0 15px 45px rgba(0, 0, 0, 0.4);
+  backdrop-filter: blur(12px);
+  min-height: 130px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  transition: border-color 0.6s ease;
+}
+
+#duaText {
+  font-family: var(--font-serif);
+  font-size: 20px;
+  color: var(--text-dua-title);
+  line-height: 1.6;
+  text-shadow: 0 2px 10px rgba(255, 232, 148, 0.15);
+  margin-bottom: 8px;
+}
+
+#duaSubtext {
+  font-family: var(--font-body);
+  font-size: 14px;
+  color: var(--text-muted);
+  font-weight: 300;
+  max-width: 500px;
+}
+
+/* --- Lantern animations --- */
+@keyframes flicker {
+  0% { transform: scaleX(0.9) scaleY(1.05) skewX(-2deg); }
+  50% { transform: scaleX(1.05) scaleY(0.95) skewX(2deg); }
+  100% { transform: scaleX(0.95) scaleY(1) skewX(0deg); }
+}
+
+@keyframes floatSway1 {
+  0%, 100% { transform: translateY(0) rotate(-2deg); }
+  50% { transform: translateY(-15px) rotate(3deg); }
+}
+@keyframes floatSway2 {
+  0%, 100% { transform: translateY(-8px) rotate(3deg); }
+  50% { transform: translateY(8px) rotate(-3deg); }
+}
+@keyframes floatSway3 {
+  0%, 100% { transform: translateY(4px) rotate(-3deg); }
+  50% { transform: translateY(-12px) rotate(2deg); }
+}
+@keyframes floatSway4 {
+  0%, 100% { transform: translateY(-4px) rotate(1deg); }
+  50% { transform: translateY(12px) rotate(-2deg); }
+}
+
+
+/* --- Scene 5: The 3D Letter & Envelope --- */
+
+.letter {
+  background: linear-gradient(to bottom, #05020c 0%, #2f172b 45%, #4c293c 85%, #ffebf4 100%);
+}
+
+.letter-header {
+  max-width: 800px;
+}
+
+.envelope-scene {
+  width: 100%;
+  height: 380px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin: 10px 0;
+}
+
+.envelope-wrapper {
+  width: 420px;
+  height: 280px;
+  perspective: 1200px;
+  cursor: pointer;
+}
+
+.envelope {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background: #b54a6d;
+  border-radius: 8px;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4);
+  transform-style: preserve-3d;
+  transition: transform 0.6s cubic-bezier(0.25, 0.8, 0.25, 1);
+}
+
+.envelope-wrapper:hover .envelope {
+  transform: rotateX(10deg) rotateY(-5deg) translateY(-5px);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+}
+
+/* Envelope parts styling */
+.envelope-back {
+  position: absolute;
+  inset: 0;
+  background: #a03c5d;
+  border-radius: 8px;
+}
+
+.envelope-front {
+  position: absolute;
+  inset: 0;
+  background: transparent;
+  z-index: 10;
+  border-radius: 8px;
+  background-image: 
+    linear-gradient(30deg, #b54a6d 50%, transparent 50%),
+    linear-gradient(-30deg, #b54a6d 50%, transparent 50%),
+    linear-gradient(to top, #913351 50%, transparent 50%);
+  background-size: 51% 100%, 51% 100%, 100% 55%;
+  background-position: left bottom, right bottom, center bottom;
+  background-repeat: no-repeat;
+  pointer-events: none;
+}
+
+.envelope-flap {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 52%;
+  background: #a54162;
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  z-index: 12;
+  transform-origin: top center;
+  transition: transform 0.8s cubic-bezier(0.25, 0.8, 0.25, 1);
+}
+
+.envelope-seal {
+  position: absolute;
+  top: 45%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 40px;
+  height: 40px;
+  background: radial-gradient(circle, #ffe994 0%, #ffc000 80%);
+  border-radius: 50%;
+  border: 1px solid #e0ab00;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  color: #4a3400;
+  font-size: 15px;
+  font-weight: 800;
+  z-index: 13;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
+  transition: transform 0.5s ease, opacity 0.5s ease;
+}
+
+.envelope-wrapper:hover .envelope-seal {
+  transform: translate(-50%, -50%) scale(1.1);
+}
+
+/* Paper letter inside */
+.paper-letter {
+  position: absolute;
+  top: 15px;
+  left: 20px;
+  right: 20px;
+  bottom: 15px;
+  background: #faf7f2;
+  border-radius: 12px;
+  padding: 24px;
+  box-shadow: 0 0 20px rgba(0, 0, 0, 0.15);
+  z-index: 5;
+  transform: translateZ(-2px);
+  transform-style: preserve-3d;
+  transition: all 1s cubic-bezier(0.25, 1, 0.5, 1);
+  display: flex;
+  flex-direction: column;
+  opacity: 0; /* Hidden initially so it doesn't bleed through the envelope front */
+}
+
+.paper-content {
+  color: #3b202e;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  transform: translateZ(5px);
+}
+
+.paper-content h2 {
+  font-size: 22px;
+  color: #7d2a45;
+  margin-bottom: 10px;
+  font-family: var(--font-serif);
+  font-weight: 700;
+}
+
+.letter-scroll-area {
+  flex-grow: 1;
+  overflow-y: auto;
+  padding-right: 8px;
+  margin-bottom: 10px;
+  font-size: 14px;
+  line-height: 1.7;
+  font-weight: 400;
+  text-align: left;
+}
+
+.letter-scroll-area p {
+  color: #4c323f !important;
+  margin-bottom: 12px;
+}
+
+/* Customized scrollbar for paper */
+.letter-scroll-area::-webkit-scrollbar {
+  width: 5px;
+}
+.letter-scroll-area::-webkit-scrollbar-track {
+  background: rgba(0, 0, 0, 0.05);
+  border-radius: 10px;
+}
+.letter-scroll-area::-webkit-scrollbar-thumb {
+  background: #c58498;
+  border-radius: 10px;
+}
+
+.letter-signature {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 17px;
+  font-weight: 600;
+  color: #7d2a45;
+  text-align: right;
+}
+
+/* Open Envelope States */
+.envelope.open {
+  transform: rotateX(15deg) rotateY(0deg) translateY(50px);
+}
+
+.envelope.open .envelope-flap {
+  transform: rotateX(180deg);
+  z-index: 4;
+}
+
+.envelope.open .envelope-seal {
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.5);
+  pointer-events: none;
+}
+
+.envelope.open .paper-letter {
+  transform: translateY(-200px) translateZ(80px) scale(1.12) rotateX(-5deg);
+  z-index: 100;
+  height: 380px;
+  box-shadow: 0 15px 45px rgba(0, 0, 0, 0.45);
+}
+
+
+/* --- Scene 6: The Final Surprise --- */
+
+.final {
+  background: radial-gradient(circle, #1a0f30 0%, #0d061c 55%, #030107 100%);
+}
+
+.final-glow {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 40%, rgba(255, 214, 232, 0.08) 0%, transparent 60%);
+  pointer-events: none;
+}
+
+.final-content {
+  max-width: 800px;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+}
+
+.final-title {
+  text-shadow: 0 0 35px rgba(255, 255, 255, 0.25);
+  margin-bottom: 5px;
+}
+
+.final-card {
+  padding: 35px 30px;
+  border-radius: 28px;
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-glow);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  text-align: center;
+  max-width: 600px;
+  width: 100%;
+  perspective: 1000px;
+  transform-style: preserve-3d;
+  transition: all 0.5s ease;
+}
+
+.final-card:hover {
+  border-color: var(--primary-pink);
+  transform: translateY(-4px) rotateX(4deg);
+}
+
+.final-card h2 {
+  font-size: 26px;
+  color: var(--primary-gold);
+  margin-bottom: 15px;
+  text-shadow: 0 0 15px rgba(255, 240, 184, 0.4);
+}
+
+.final-text {
+  font-size: 15px;
+  line-height: 1.7;
+  color: var(--text-muted);
+  margin-bottom: 25px;
+  font-weight: 300;
+}
+
+.card-footer {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-primary);
+  background: rgba(255, 255, 255, 0.04);
+  padding: 10px 20px;
+  border-radius: 40px;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  display: inline-flex;
+}
+
+.footer-connector {
+  font-size: 15px;
+  animation: planeFloat 3s ease-in-out infinite alternate;
+}
+
+@keyframes planeFloat {
+  0% { transform: translateX(-3px) translateY(-1px); }
+  100% { transform: translateX(3px) translateY(1px); }
+}
+
+
+/* --- Responsive Adjustments --- */
+
+@media (max-width: 768px) {
+  .scene {
+    padding: 30px 16px;
+    gap: 20px;
+  }
+  
+  .earth-container {
+    height: 250px;
+  }
+  
+  .earth-3d {
+    width: 200px;
+    height: 200px;
+  }
+  
+  .glow-point .label {
+    font-size: 9px;
+    padding: 2px 4px;
+    left: -30px;
+    width: 60px;
+  }
+  
+  .sri {
+    left: 60px;
+    bottom: 60px;
+  }
+
+  .pak {
+    right: 70px;
+    top: 50px;
+  }
+
+  .memory-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+    width: 100%;
+    overflow-y: auto;
+    max-height: 50vh;
+    padding-right: 5px;
+  }
+  
+  .memory-grid::-webkit-scrollbar {
+    width: 3px;
+  }
+  .memory-grid::-webkit-scrollbar-thumb {
+    background: var(--glass-border);
+    border-radius: 4px;
+  }
+  
+  .memory-card-wrap {
+    height: 120px;
+  }
+  
+  .card-content {
+    padding: 15px;
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: 15px;
+    text-align: left;
+  }
+  
+  .card-icon {
+    font-size: 26px;
+    margin-bottom: 0;
+  }
+  
+  .memory-card h3 {
+    font-size: 14px;
+    margin-bottom: 2px;
+  }
+  
+  .memory-card p {
+    font-size: 11px;
+  }
+
+  .envelope-scene {
+    height: 320px;
+  }
+
+  .envelope-wrapper {
+    width: 90vw;
+    height: 60vw;
+  }
+
+  .envelope.open {
+    transform: rotateX(15deg) rotateY(0deg) translateY(30px);
+  }
+
+  .envelope.open .paper-letter {
+    transform: translateY(-160px) translateZ(80px) scale(1.05) rotateX(-5deg);
+    height: 300px;
+    left: 10px;
+    right: 10px;
+    padding: 15px;
+  }
+  
+  .paper-content h2 {
+    font-size: 18px;
+  }
+  
+  .letter-scroll-area {
+    font-size: 12px;
+    line-height: 1.6;
+  }
+  
+  .final-card {
+    padding: 25px 15px;
+  }
+  
+  .final-card h2 {
+    font-size: 22px;
+  }
+  
+  .final-text {
+    font-size: 13px;
+  }
+  
+  .lantern-area {
+    gap: 15px;
+  }
+  
+  .lantern-wrap {
+    width: 70px;
+  }
+  
+  .lantern-body {
+    width: 36px;
+    height: 54px;
+  }
+  
+  .lantern-cap {
+    width: 28px;
+    height: 8px;
+  }
+  
+  .lantern-glass {
+    width: 36px;
+    height: 40px;
+  }
+  
+  .lantern-flame {
+    width: 10px;
+    height: 18px;
+  }
+  
+  .lantern-base {
+    width: 30px;
+    height: 8px;
+  }
+  
+  .lantern-glow {
+    width: 80px;
+    height: 80px;
+  }
+  
+  .lantern-label {
+    font-size: 9px;
+  }
+  
+  .dua-display-box {
+    padding: 15px;
+    min-height: 100px;
+  }
+  
+  #duaText {
+    font-size: 15px;
+  }
+  
+  #duaSubtext {
+    font-size: 11px;
+  }
+}
+
+/* Landscape grid optimization for desktop */
+@media (min-width: 769px) {
+  .memory-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+/* ========================================================================== 
+   MOBILE FULL-SCREEN FIX — NO PAGE SCROLL
+   ========================================================================== */
+html,
+body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.scene {
+  width: 100%;
+  height: 100vh;
+  height: 100svh;
+  height: 100dvh;
+  min-height: 0;
+  overflow: hidden;
+}
+
+@media (max-width: 768px) {
+  .scene {
+    justify-content: center;
+    padding:
+      max(68px, calc(env(safe-area-inset-top) + 52px))
+      14px
+      max(16px, calc(env(safe-area-inset-bottom) + 8px));
+    gap: 10px;
+  }
+
+  .audio-control-container {
+    top: max(12px, calc(env(safe-area-inset-top) + 6px));
+    right: 14px;
+  }
+
+  #musicBtn {
+    width: 46px;
+    height: 46px;
+  }
+
+  h1 { font-size: clamp(28px, 8vw, 38px); }
+  h2 { font-size: clamp(23px, 6.6vw, 33px); }
+
+  .pill,
+  .pill-green,
+  .pill-gold,
+  .pill-rose {
+    font-size: 10px;
+    padding: 4px 12px;
+  }
+
+  .section-desc {
+    font-size: 12px;
+    line-height: 1.4;
+    margin-top: 3px;
+  }
+
+  .main-btn {
+    padding: 10px 22px;
+    font-size: 12px;
+  }
+
+  .journey { gap: 6px; }
+  .journey-header h2 { font-size: 29px; margin-top: 2px; }
+  .subtitle { font-size: 14px; line-height: 1.3; }
+  .earth-container { height: 220px; margin: 0; }
+  .earth-3d { width: 188px; height: 188px; }
+  .journey-details { margin-top: 0; }
+  .quote { font-size: 12px; line-height: 1.45; margin-bottom: 5px; }
+  .quote-italic { font-size: 13px; line-height: 1.4; margin-bottom: 9px; }
+
+  .garden { gap: 7px; }
+  .garden-header h2 { font-size: 25px; }
+  .memory-grid {
+    grid-template-columns: 1fr;
+    gap: 6px;
+    width: 100%;
+    max-height: none;
+    overflow: hidden;
+    margin: 1px 0;
+    padding-right: 0;
+  }
+  .memory-card-wrap { height: 70px; }
+  .card-content {
+    padding: 8px 10px;
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: 9px;
+    text-align: left;
+  }
+  .card-icon { font-size: 22px; margin-bottom: 0; flex-shrink: 0; }
+  .memory-card h3 { font-size: 12px; margin-bottom: 1px; min-width: 84px; }
+  .memory-card p { font-size: 8.5px; line-height: 1.25; }
+
+  .duas { gap: 7px; }
+  .lantern-area { gap: 7px; margin: 3px 0; }
+  .lantern-wrap { width: 58px; }
+  .lantern-body { width: 30px; height: 46px; }
+  .lantern-cap { width: 24px; height: 6px; }
+  .lantern-glass { width: 30px; height: 34px; }
+  .lantern-base { width: 25px; height: 6px; }
+  .lantern-flame { width: 8px; height: 14px; }
+  .lantern-label { margin-top: 4px; font-size: 7px; }
+  .dua-display-container { margin: 3px auto; }
+  .dua-display-box { padding: 9px; min-height: 72px; }
+  #duaText { font-size: 12px; line-height: 1.3; margin-bottom: 3px; }
+  #duaSubtext { font-size: 8.5px; line-height: 1.3; }
+
+  .letter { gap: 6px; }
+  .letter-header h2 { font-size: 25px; }
+  .envelope-scene { height: 260px; margin: 0; }
+  .envelope-wrapper { width: min(86vw, 350px); height: min(54vw, 215px); }
+  .envelope.open { transform: rotateX(15deg) translateY(18px); }
+  .envelope.open .paper-letter {
+    transform: translateY(-112px) translateZ(80px) scale(1.01) rotateX(-4deg);
+    height: 245px;
+    padding: 11px;
+  }
+  .paper-content h2 { font-size: 16px; }
+  .letter-scroll-area { font-size: 9px; line-height: 1.35; }
+
+  .final { gap: 6px; }
+  .final-content { gap: 8px; width: 100%; }
+  .final-title { font-size: clamp(25px, 7vw, 34px); line-height: 1.08; margin-bottom: 0; }
+  .final-card { padding: 14px 11px; border-radius: 20px; }
+  .final-card h2 { font-size: 17px; margin-bottom: 6px; }
+  .final-text { font-size: 9px; line-height: 1.38; margin-bottom: 9px; }
+  .card-footer { padding: 6px 11px; font-size: 9px; gap: 6px; }
+}
+
+@media (max-width: 390px), (max-height: 740px) {
+  .scene {
+    padding-top: max(60px, calc(env(safe-area-inset-top) + 46px));
+    padding-bottom: max(10px, calc(env(safe-area-inset-bottom) + 5px));
+    gap: 6px;
+  }
+
+  .earth-container { height: 190px; }
+  .earth-3d { width: 165px; height: 165px; }
+  .quote { font-size: 10.5px; }
+  .quote-italic { font-size: 11.5px; }
+  .memory-card-wrap { height: 62px; }
+  .memory-card h3 { font-size: 10.5px; min-width: 75px; }
+  .memory-card p { font-size: 7.5px; }
+  .section-desc { font-size: 10.5px; }
+  .final-text { font-size: 8px; }
+}
